@@ -14,7 +14,7 @@ import transformer from "./assets/components/transformer.svg";
 import transmissionLine from "./assets/components/transmission_line.svg";
 import s2p from "./assets/components/s2p.svg";
 
-import { unitConverter } from "./commonFunctions.js";
+import { capacitorUnits, frequencyUnits, inductorUnits, lengthUnits, normalizeUnit, resistorUnits, unitConverter } from "./commonFunctions.js";
 import { parseTouchstoneFile } from "./sparam.js";
 import i18n from "./i18n.js";
 
@@ -169,7 +169,7 @@ export const circuitComponents = {
       return {
         name: u[0],
         value: Number(u[1]),
-        unit: u[2],
+        unit: normalizeUnit(u[2], capacitorUnits, "pF"),
         tolerance: Number(u[3]),
         esr: Number(u[4]),
         esl: Number(u[5]),
@@ -186,7 +186,7 @@ export const circuitComponents = {
       return {
         name: u[0],
         value: Number(u[1]),
-        unit: u[2],
+        unit: normalizeUnit(u[2], capacitorUnits, "pF"),
         tolerance: Number(u[3]),
         esr: Number(u[4]),
         esl: Number(u[5]),
@@ -203,7 +203,7 @@ export const circuitComponents = {
       return {
         name: u[0],
         value: Number(u[1]),
-        unit: u[2],
+        unit: normalizeUnit(u[2], inductorUnits, "nH"),
         tolerance: Number(u[3]),
         esr: Number(u[4]),
       };
@@ -219,7 +219,7 @@ export const circuitComponents = {
       return {
         name: u[0],
         value: Number(u[1]),
-        unit: u[2],
+        unit: normalizeUnit(u[2], inductorUnits, "nH"),
         tolerance: Number(u[3]),
         esr: Number(u[4]),
       };
@@ -235,7 +235,7 @@ export const circuitComponents = {
       return {
         name: u[0],
         value: Number(u[1]),
-        unit: u[2],
+        unit: normalizeUnit(u[2], resistorUnits, "Ω"),
         tolerance: Number(u[3]),
         esl: Number(u[4]),
       };
@@ -251,7 +251,7 @@ export const circuitComponents = {
       return {
         name: u[0],
         value: Number(u[1]),
-        unit: u[2],
+        unit: normalizeUnit(u[2], resistorUnits, "Ω"),
         tolerance: Number(u[3]),
         esl: Number(u[4]),
       };
@@ -274,11 +274,11 @@ export const circuitComponents = {
       return {
         name: u[0],
         value: Number(u[1]),
-        unit: u[2],
+        unit: normalizeUnit(u[2], resistorUnits, "Ω"),
         value_l: Number(u[3]),
-        unit_l: u[4],
+        unit_l: normalizeUnit(u[4], inductorUnits, "nH"),
         value_c: Number(u[5]),
-        unit_c: u[6],
+        unit_c: normalizeUnit(u[6], capacitorUnits, "pF"),
       };
     },
   },
@@ -311,7 +311,7 @@ export const circuitComponents = {
       return {
         name: u[0],
         value: Number(u[1]),
-        unit: u[2],
+        unit: normalizeUnit(u[2], lengthUnits, "mm"),
         tolerance: Number(u[3]),
         zo: Number(u[4]),
         eeff: Number(u[5]),
@@ -329,7 +329,7 @@ export const circuitComponents = {
       return {
         name: u[0],
         value: Number(u[1]),
-        unit: u[2],
+        unit: normalizeUnit(u[2], lengthUnits, "mm"),
         tolerance: Number(u[3]),
         zo: Number(u[4]),
         eeff: Number(u[5]),
@@ -346,7 +346,7 @@ export const circuitComponents = {
       return {
         name: u[0],
         value: Number(u[1]),
-        unit: u[2],
+        unit: normalizeUnit(u[2], lengthUnits, "mm"),
         tolerance: Number(u[3]),
         zo: Number(u[4]),
         eeff: Number(u[5]),
@@ -363,9 +363,9 @@ export const circuitComponents = {
       return {
         name: u[0],
         l1: Number(u[1]),
-        unit_l1: u[2],
+        unit_l1: normalizeUnit(u[2], inductorUnits, "nH"),
         l2: Number(u[3]),
-        unit_l2: u[4],
+        unit_l2: normalizeUnit(u[4], inductorUnits, "nH"),
         k: Number(u[5]),
         model: u[6] === "ideal" ? "ideal" : "coupledInductor",
       };
@@ -409,7 +409,7 @@ export const circuitComponents = {
         alert(i18n.t("errors.sparamUrlTooLong"));
         return u[1] == "s1p" ? { ...sparamDefaultS1P } : { ...sparamDefaultS2P };
       }
-      var rawString = `# ${u[2]} S MA R ${u[3]}`;
+      var rawString = `# ${normalizeUnit(u[2], frequencyUnits, "MHz")} S MA R ${u[3]}`;
       if (u[1] == "s2p") {
         var noiseIndex = 0;
         for (let i = 4; i < u.length; i += 9) {

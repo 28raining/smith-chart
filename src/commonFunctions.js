@@ -141,6 +141,52 @@ export function correctUnitCase(unit) {
   return unit; //if not found, return the original
 }
 
+const unitAliases = {
+  lambda: "λ",
+  wl: "λ",
+  wavelength: "λ",
+  "°": "deg",
+  degs: "deg",
+  degree: "deg",
+  degrees: "deg",
+  r: "Ω",
+  k: "KΩ",
+};
+
+const hasOwn = (obj, key) => Object.prototype.hasOwnProperty.call(obj, key);
+
+// Normalize a unit string from a URL against a map of valid units (e.g. resistorUnits),
+// accepting common aliases and case/Unicode variants, or falling back to a valid default.
+export function normalizeUnit(unit, validUnits, fallback) {
+  if (typeof unit !== "string") return fallback;
+  const trimmed = unit.trim();
+  if (!trimmed) return fallback;
+
+  if (hasOwn(validUnits, trimmed)) return trimmed;
+
+  // Normalize common Unicode lookalikes and "ohm"/"ohms" suffixes while preserving M vs m case
+  const normalized = trimmed
+    .replace(/[Ωω]/g, "Ω")
+    .replace(/[µμ]/g, "u")
+    .replace(/^meg(ohms?|Ω)$/i, "MΩ")
+    .replace(/ohms?$/i, "Ω");
+
+  if (hasOwn(validUnits, normalized)) return normalized;
+
+  if (normalized === "M" && hasOwn(validUnits, "MΩ")) return "MΩ";
+
+  const lower = normalized.toLowerCase();
+  if (hasOwn(unitAliases, lower) && hasOwn(validUnits, unitAliases[lower])) {
+    return unitAliases[lower];
+  }
+
+  for (const key of Object.keys(validUnits)) {
+    if (key.toLowerCase() === lower) return key;
+  }
+
+  return fallback;
+}
+
 export const ESLUnit = 1e-9; //series inductor hard-coded unit
 
 export const speedOfLight = 299792458; // m/s

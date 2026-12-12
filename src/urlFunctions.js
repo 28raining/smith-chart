@@ -1,4 +1,5 @@
 import { circuitComponents } from "./circuitComponents.js";
+import { frequencyUnits, normalizeUnit } from "./commonFunctions.js";
 
 export function normalizeS1pCircuit(circuit) {
   const s1pIdx = circuit.findIndex((c) => c.type === "s1p");
@@ -92,9 +93,9 @@ export function updateObjectFromUrl(settings, initialCircuit, URLparams) {
         //   });
       } else if (typeof settings[key] === "number") {
         settingsFromURL[key] = Number(value);
+      } else if (key === "frequencyUnit" || key === "fSpanUnit") {
+        settingsFromURL[key] = normalizeUnit(value, frequencyUnits, settings[key]);
       } else {
-        //to support legacy URLs
-        if (value == "KHz") value = "kHz";
         settingsFromURL[key] = value;
       }
     } else settingsFromURL[key] = settings[key];
